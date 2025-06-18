@@ -1,0 +1,18 @@
+[Unit]
+Description=Meu Script Python
+After=network.target
+
+[Service]
+Type=simple
+# Caminho do interpretador Python dentro do seu virtualenv
+ExecStart=/caminho/para/seu/venv/bin/python /caminho/para/seu/script.py
+WorkingDirectory=/caminho/para/seu/projeto
+Restart=always
+RestartSec=5
+User=seu_usuario
+Environment="PATH=/caminho/para/seu/venv/bin"
+StandardOutput=append:/var/log/nome_do_servico.log
+StandardError=append:/var/log/nome_do_servico.log
+
+[Install]
+WantedBy=multi-user.target
