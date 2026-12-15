@@ -45,4 +45,18 @@ sudo journalctl -u meu-script.service -n 50 --no-pager
 
 O journal ajuda a identificar falhas na inicialização da unidade. Para parar o serviço e impedir a inicialização automática, use `sudo systemctl disable --now meu-script.service`.
 
+
+## 4. Desinstalar a unidade
+
+Se você instalou a unidade manualmente no caminho da seção 2 e não quer mais usá-la, pare e desabilite o serviço antes de remover o arquivo:
+
+```bash
+sudo systemctl disable --now meu-script.service
+sudo rm -- /etc/systemd/system/meu-script.service
+sudo systemctl daemon-reload
+systemctl list-unit-files meu-script.service
+```
+
+Se a listagem ainda mostrar a unidade, confira se existe outra cópia antes de excluir mais arquivos. Esses passos não apagam o script, o ambiente virtual nem o log existente.
+
 Referência: [systemd-analyze verify](https://www.freedesktop.org/software/systemd/man/latest/systemd-analyze.html) e [systemd.exec](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html).
