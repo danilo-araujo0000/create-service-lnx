@@ -59,4 +59,11 @@ systemctl list-unit-files meu-script.service
 
 Se a listagem ainda mostrar a unidade, confira se existe outra cópia antes de excluir mais arquivos. Esses passos não apagam o script, o ambiente virtual nem o log existente.
 
+## 5. Aplicar mudanças depois da instalação
+
+- **Mudou só o script Python?** Depois de testar com o Python do venv, reinicie o serviço com `sudo systemctl restart meu-script.service`. Não é preciso rodar `daemon-reload` se o arquivo `.service` não mudou.
+- **Mudou o arquivo `.service`?** Valide e reinstale a cópia ajustada como na seção 2. Em seguida, execute `sudo systemctl daemon-reload` e `sudo systemctl restart meu-script.service`. O primeiro faz o systemd reler a configuração da unidade; o segundo inicia o processo com a configuração nova.
+
+O reinício interrompe a execução atual. Depois, confira `systemctl status meu-script.service` e, se houver erro, consulte os logs da seção 3. Veja a diferença entre recarregar a unidade e reiniciar o processo no [manual do systemctl](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html).
+
 Referência: [systemd-analyze verify](https://www.freedesktop.org/software/systemd/man/latest/systemd-analyze.html) e [systemd.exec](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html).
