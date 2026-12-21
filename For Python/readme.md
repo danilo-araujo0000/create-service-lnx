@@ -45,6 +45,11 @@ sudo journalctl -u meu-script.service -n 50 --no-pager
 
 O journal ajuda a identificar falhas na inicialização da unidade. Para parar o serviço e impedir a inicialização automática, use `sudo systemctl disable --now meu-script.service`.
 
+### Se o script reiniciar repetidamente
+
+O modelo usa `Restart=always` e `RestartSec=5`: se o script terminar sozinho, mesmo com código de saída 0, o systemd tenta executá-lo novamente após 5 segundos. Isso é útil para processos contínuos, mas não para scripts que devem rodar uma única vez. Para uma tarefa de execução única, não use essa política de reinício.
+
+Para investigar sem deixar o script em loop, rode `sudo systemctl stop meu-script.service`. Essa parada manual não aciona o reinício automático e não muda a configuração de inicialização no boot. Consulte os logs acima, corrija a causa e só então inicie de novo com `sudo systemctl start meu-script.service`. Veja [`Restart=` no manual do systemd](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html#Restart=).
 
 ## 4. Desinstalar a unidade
 
