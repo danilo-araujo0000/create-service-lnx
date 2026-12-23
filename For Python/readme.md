@@ -71,4 +71,26 @@ Se a listagem ainda mostrar a unidade, confira se existe outra cópia antes de e
 
 O reinício interrompe a execução atual. Depois, confira `systemctl status meu-script.service` e, se houver erro, consulte os logs da seção 3. Veja a diferença entre recarregar a unidade e reiniciar o processo no [manual do systemctl](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html).
 
+## 6. Serviços que dependem de rede no boot
+
+O modelo usa `After=network.target`. Isso ordena a inicialização, mas não garante que o endereço IP já esteja configurado nem que uma API remota esteja acessível.
+
+Se o script for um cliente que realmente precisa da rede antes de iniciar, substitua a diretiva de rede na seção `[Unit]` da sua cópia por:
+
+```ini
+Wants=network-online.target
+After=network-online.target
+```
+
+Confira se o serviço de espera correspondente ao gerenciador de rede da distribuição está habilitado (por exemplo, NetworkManager ou systemd-networkd). Não habilite ambos indiscriminadamente.
+
+```bash
+systemctl is-enabled NetworkManager-wait-online.service
+systemctl is-enabled systemd-networkd-wait-online.service
+```
+
+Essa espera pode atrasar o boot e não garante acesso à internet ou à API específica. Mesmo depois de iniciar, o script deve lidar com indisponibilidade temporária, usando timeout e novas tentativas com intervalo. Se o script não depende de conectividade inicial, mantenha o modelo original. Para aplicar a mudança à unidade instalada, siga a seção 5.
+
+Referência: [documentação do systemd sobre inicialização e rede](https://systemd.io/NETWORK_ONLINE/).
+
 Referência: [systemd-analyze verify](https://www.freedesktop.org/software/systemd/man/latest/systemd-analyze.html) e [systemd.exec](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html).
