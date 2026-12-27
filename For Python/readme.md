@@ -45,6 +45,18 @@ sudo journalctl -u meu-script.service -n 50 --no-pager
 
 O journal ajuda a identificar falhas na inicialização da unidade. Para parar o serviço e impedir a inicialização automática, use `sudo systemctl disable --now meu-script.service`.
 
+### Se o log demorar a aparecer
+
+Como o serviço redireciona stdout e stderr para um arquivo, a saída do Python pode ficar temporariamente em buffer. Se `systemctl status meu-script.service` indicar que o processo está ativo, mas as mensagens de `print()` aparecerem em lotes, acrescente `-u` ao interpretador na sua cópia da unidade:
+
+```ini
+ExecStart=/caminho/para/seu/venv/bin/python -u /caminho/para/seu/script.py
+```
+
+Aplique a alteração conforme a seção 5 e acompanhe o arquivo com `sudo tail -f /var/log/nome_do_servico.log`. Isso reduz o atraso da saída do Python, mas não cria mensagens que o script não emite nem corrige um processo travado. Para uma mensagem isolada, o próprio script pode usar `print("...", flush=True)`.
+
+Referência: [opção -u do Python](https://docs.python.org/3/using/cmdline.html#cmdoption-u).
+
 ### Se o script reiniciar repetidamente
 
 O modelo usa `Restart=always` e `RestartSec=5`: se o script terminar sozinho, mesmo com código de saída 0, o systemd tenta executá-lo novamente após 5 segundos. Isso é útil para processos contínuos, mas não para scripts que devem rodar uma única vez. Para uma tarefa de execução única, não use essa política de reinício.
