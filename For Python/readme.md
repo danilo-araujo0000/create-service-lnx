@@ -63,6 +63,29 @@ O modelo usa `Restart=always` e `RestartSec=5`: se o script terminar sozinho, me
 
 Para investigar sem deixar o script em loop, rode `sudo systemctl stop meu-script.service`. Essa parada manual não aciona o reinício automático e não muda a configuração de inicialização no boot. Consulte os logs acima, corrija a causa e só então inicie de novo com `sudo systemctl start meu-script.service`. Veja [`Restart=` no manual do systemd](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html#Restart=).
 
+### Se o serviço falhar antes de executar o Python
+
+Consulte primeiro a configuração efetiva e o motivo da falha:
+
+```bash
+sudo systemctl cat meu-script.service
+sudo systemctl status meu-script.service --no-pager
+sudo journalctl -u meu-script.service -b -n 50 --no-pager
+```
+
+Alguns códigos do systemd indicam que a inicialização falhou antes de o script começar:
+
+| Status | O que conferir no modelo |
+| --- | --- |
+| `200/CHDIR` | O diretório de `WorkingDirectory` existe e o usuário consegue acessá-lo. |
+| `203/EXEC` | O interpretador em `ExecStart` existe, o venv não foi movido e o binário pode ser executado. |
+| `209/STDOUT` | O diretório do arquivo configurado em `StandardOutput` existe e a saída pode ser aberta. |
+| `217/USER` | A conta indicada em `User` existe e é válida no sistema. |
+
+Substitua os caminhos e o usuário pelos valores reais da unidade. Por exemplo, verifique o interpretador com `sudo -u seu_usuario /caminho/para/seu/venv/bin/python --version`. Não execute o serviço como root apenas para contornar permissões. Se o Python inicia, mas retorna um traceback (como `ModuleNotFoundError`), investigue o ambiente virtual e o log do script em vez de tratar o erro como uma falha de execução do systemd. Depois de corrigir a unidade, aplique as alterações conforme a seção 5.
+
+Referência: [códigos de saída do systemd](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#Process%20Exit%20Codes).
+
 ## 4. Desinstalar a unidade
 
 Se você instalou a unidade manualmente no caminho da seção 2 e não quer mais usá-la, pare e desabilite o serviço antes de remover o arquivo:
